@@ -26,13 +26,13 @@ cart.forEach((cartItem)=>{
 
   const deliveryOptionId = cartItem.deliveryOptionId;
 
-  let deliveryOption;
+let deliveryOption;
 
-  deliveryOption.forEach((option)={
-    if(option.id===deliveryOptionId){
-      deliveryOption = option;
-    }
-  });
+deliveryOptions.forEach((option) => {
+  if (option.id === deliveryOptionId) {
+    deliveryOption = option;
+  }
+});
 
   const today = dayjs();
   const deliveryDate = today.add(
