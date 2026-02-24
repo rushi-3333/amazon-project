@@ -1,0 +1,8 @@
+{
+  "name": "amazon-project",
+  "version": "1.0.0",
+  "description": "Amazon clone - static site",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}
