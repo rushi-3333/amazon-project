@@ -1,4 +1,4 @@
-import { cart } from "../../data/cart.js";
+import { cart, completeOrder } from "../../data/cart.js";
 import { getProduct } from "../../data/products.js";
 import { getDeliveryOption } from "../../data/deliveryOptions.js";
 import { formateCurrency } from "../utils/money.js";
@@ -52,9 +52,16 @@ export function renderPaymentSummary() {
       </div>
 
       <button class="place-order-button button-primary">
-        Place your order
+        Place demo order
       </button>
   `;
 
   document.querySelector(".js-payment-summary").innerHTML = paymentSummaryHTML;
+  document.querySelector('.return-to-home-link').textContent = totalQuantity + ' items';
+  const place = document.querySelector('.place-order-button');
+  place.disabled = !totalQuantity;
+  place.addEventListener('click', () => {
+    completeOrder(totalCents);
+    location.href = 'orders.html';
+  });
 }

@@ -2,9 +2,9 @@ export let cart;
 
 loadFromStorage();
  export function loadFromStorage(){
-  cart =JSON.parse(localStorage.getItem('cart'));
+  try { cart = JSON.parse(localStorage.getItem('cart')); } catch { cart = []; }
 
-  if(!cart){
+  if(!Array.isArray(cart)){
     cart=[{
       productId :'e43638ce-6aa0-4b85-b27f-e1d07eb678c6',
       quantity : 2,
@@ -21,7 +21,8 @@ function saveToStorage(){
   localStorage.setItem('cart',JSON.stringify(cart));
 }
 
-export function addToCart(productId){
+export function addToCart(productId, quantity = 1){
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) return;
   let matchingItem;
       cart.forEach((cartItem)=>{
         if(productId === cartItem.productId){
@@ -30,11 +31,11 @@ export function addToCart(productId){
       });
 
       if(matchingItem){
-        matchingItem.quantity+=1;
+        matchingItem.quantity+=quantity;
       }else{
         cart.push({
           productId:productId,
-          quantity:1,
+          quantity,
           deliveryOptionId:'1'
         });
       }
@@ -64,4 +65,20 @@ export function updateDeliveryOption(productId,deliveryOptionId){
 
     matchingItem.deliveryOptionId = deliveryOptionId;
     saveToStorage();
+}
+
+export function setQuantity(productId, quantity) {
+  const item = cart.find(item => item.productId === productId);
+  if (!item || !Number.isInteger(quantity) || quantity < 1 || quantity > 999) return;
+  item.quantity = quantity;
+  saveToStorage();
+}
+
+export function completeOrder(totalCents) {
+  if (!cart.length) return;
+  const orders = JSON.parse(localStorage.getItem('storefront.orders') || '[]');
+  orders.unshift({ date: new Date().toISOString(), items: cart, totalCents });
+  localStorage.setItem('storefront.orders', JSON.stringify(orders.slice(0, 20)));
+  cart = [];
+  saveToStorage();
 }

@@ -1,7 +1,11 @@
-import {cart, removeFromCart,updateDeliveryOption} from '../../data/cart.js';
+import {cart, setQuantity, removeFromCart,updateDeliveryOption} from '../../data/cart.js';
 import { getProduct} from '../../data/products.js';
 import { formateCurrency } from '../utils/money.js';
-import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
+function deliveryLabel(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
+}
 import {deliveryOptions, getDeliveryOption} from '../../data/deliveryOptions.js';
 import { renderPaymentSummary } from './paymentSummary.js';
 
@@ -19,11 +23,7 @@ import { renderPaymentSummary } from './paymentSummary.js';
 
   const deliveryOption = getDeliveryOption(deliveryOptionId);
 
-    const today = dayjs();
-    const deliveryDate = today.add(
-      deliveryOption.deliveryDays,'days'
-    );
-    const dateString = deliveryDate.format('dddd, MMMM D');
+    const dateString = deliveryLabel(deliveryOption.deliveryDays);
 
     cartSummaryHTML += `
       <div class="cart-item-container js-cart-item-container
@@ -45,10 +45,7 @@ import { renderPaymentSummary } from './paymentSummary.js';
                     </div>
                     <div class="product-quantity js-product-quantity-${matchingProduct.id}">
                       <span>
-                        Quantity: <span class="quantity-label">${cartItem.quantity}</span>
-                      </span>
-                      <span class="update-quantity-link link-primary">
-                        Update
+                        Quantity: <input type="number" min="1" max="999" aria-label="Item quantity" class="quantity-label" data-id="${productId}" value="${cartItem.quantity}">
                       </span>
                       <span class="delete-quantity-link link-primary js-delete-link 
                       js-delete-link-${matchingProduct.id}" 
@@ -74,11 +71,7 @@ import { renderPaymentSummary } from './paymentSummary.js';
 
     deliveryOptions.forEach((deliveryOption)=>{
 
-      const today = dayjs();
-      const deliveryDate = today.add(
-        deliveryOption.deliveryDays,'days'
-      );
-      const dateString = deliveryDate.format('dddd, MMMM D');
+      const dateString = deliveryLabel(deliveryOption.deliveryDays);
 
       const priceString = deliveryOption.priceCents===0?'FREE':`$ ${formateCurrency(deliveryOption.priceCents)}`;
       
@@ -109,7 +102,14 @@ import { renderPaymentSummary } from './paymentSummary.js';
   }
 
 
-  document.querySelector('.js-order-summary').innerHTML = cartSummaryHTML;
+  document.querySelector('.js-order-summary').innerHTML = cartSummaryHTML || '<a href="amazon.html">Your cart is empty. Browse products</a>';
+  document.querySelectorAll('.quantity-label').forEach(input => {
+    input.addEventListener('change', () => {
+      setQuantity(input.dataset.id, Number(input.value));
+      renderOrderSummary();
+      renderPaymentSummary();
+    });
+  });
 
   document.querySelectorAll('.js-delete-link').forEach(link => {
     link.addEventListener('click', () => {
@@ -119,6 +119,7 @@ import { renderPaymentSummary } from './paymentSummary.js';
       const container = document.querySelector(
         `.js-cart-item-container-${productId}`);
         container.remove();
+        renderOrderSummary();
 
         renderPaymentSummary();
     });

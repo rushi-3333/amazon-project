@@ -1,5 +1,7 @@
 # Amazon Clone
 
+**[Live demo](https://rushi-3333.github.io/Rushi-Protfolio/demos/store/amazon.html)** · Filter 42 products, select quantities, compare shipping costs and place a simulated order. Recent orders stay in this browser. No payments are processed.
+
 A static, front-end Amazon-style e-commerce demo. Browse products, add items to the cart, choose delivery options, and see an order summary—all without a backend.
 
 ## Features
@@ -8,7 +10,7 @@ A static, front-end Amazon-style e-commerce demo. Browse products, add items to 
 - **Cart** – Add/remove items; cart count in header; cart persisted in `localStorage`
 - **Checkout** – Review order, change delivery options, see live payment summary (items, shipping, tax, total)
 - **“Added to cart” feedback** – Brief message above the button when you add an item
-- **Orders & Tracking** – Placeholder pages for orders and package tracking
+- **Orders & Tracking** – Browser-local order history and a sample tracking page
 
 ## Tech Stack
 
@@ -76,3 +78,4 @@ Jasmine is used for unit tests. Open in a browser (via the same server):
 ## License
 
 MIT (or as specified in the repo).
+

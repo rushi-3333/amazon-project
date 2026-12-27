@@ -1,31 +1,3 @@
-// const products = [{
-//   image : 'images/products/athletic-cotton-socks-6-pairs.jpg',
-//   name : 'Black and Gray Athletic Cotton Socks - 6 Pairs',
-//   rating : {
-//     stars: 4.5,
-//     count: 87
-//   },
-//   priceCents : 1090
-// },{
-//   image:'images/products/intermediate-composite-basketball.jpg',
-//   name : 'Intermediate Size Basketball',
-//   rating:{
-//     stars : 4,
-//     count:127
-//   },
-//   priceCents:2095
-// },{
-//   image:'images/products/adults-plain-cotton-tshirt-2-pack-teal.jpg',
-//   name:'Adults Plain Cotton T-Shirt - 2 Pack',
-//   rating:{
-//     stars:4.5,
-//     count:56
-//   },
-//   priceCents:799
-// },{
-//   image:''
-// }];
-
 import {cart, addToCart}  from '../data/cart.js';
 import { products} from '../data/products.js';
 
@@ -56,7 +28,7 @@ products.forEach((product)=>{
           </div>
 
           <div class="product-quantity-container">
-            <select>
+            <select aria-label="Quantity">
               <option selected value="1">1</option>
               <option value="2">2</option>
               <option value="3">3</option>
@@ -100,7 +72,8 @@ document.querySelectorAll('.js-add-to-cart')
   .forEach((button) => {
     button.addEventListener('click', () => {
       const productId = button.dataset.productId;
-      addToCart(productId);
+      const count = button.closest('.product-container').querySelector('select');
+      addToCart(productId, Number(count.value));
       updateCartQuantity();
 
       const productContainer = button.closest('.product-container');
@@ -113,3 +86,23 @@ document.querySelectorAll('.js-add-to-cart')
       }
     });
   });
+
+const search = document.querySelector('.search-bar');
+const status = document.createElement('p');
+status.setAttribute('role', 'status');
+document.querySelector('.main').prepend(status);
+function filterProducts() {
+  const terms = search.value.toLowerCase().trim().split(/\s+/);
+  let count = 0;
+  document.querySelectorAll('.product-container').forEach((card, i) => {
+    const name = products[i].name.toLowerCase();
+    const visible = terms.every(word => name.includes(word));
+    card.style.display = visible ? '' : 'none';
+    if (visible) count++;
+  });
+  status.textContent = count ? count + ' products · Storefront demo' : 'No matches. Try another product.';
+}
+search.value = new URLSearchParams(location.search).get('q') || '';
+search.addEventListener('input', filterProducts);
+document.querySelector('.search-button').addEventListener('click', filterProducts);
+filterProducts();
