@@ -52,7 +52,7 @@ export function renderPaymentSummary() {
       </div>
 
       <button class="place-order-button button-primary">
-        Place demo order
+        Submit order request
       </button>
   `;
 
@@ -60,8 +60,9 @@ export function renderPaymentSummary() {
   document.querySelector('.return-to-home-link').textContent = totalQuantity + ' items';
   const place = document.querySelector('.place-order-button');
   place.disabled = !totalQuantity;
-  place.addEventListener('click', () => {
-    completeOrder(totalCents);
+  place.addEventListener('click', async () => {
+    place.disabled=true;
+    try { await completeOrder(); } catch { place.disabled=false; alert('Order unavailable. Your cart is saved.'); return; }
     location.href = 'orders.html';
   });
 }

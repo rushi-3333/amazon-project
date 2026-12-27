@@ -1,8 +1,1 @@
-{
-  "name": "amazon-project",
-  "version": "1.0.0",
-  "description": "Amazon clone - static site",
-  "scripts": {
-    "start": "npx serve ."
-  }
-}
+{"name":"rushi-orders-2","version":"1.0.0","type":"module","private":true,"scripts":{"start":"node --env-file=.env server/start.js","build":"node server/build.js"},"dependencies":{"mongodb":"^6.22.0","express":"^5.2.1"}}

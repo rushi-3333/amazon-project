@@ -4,20 +4,12 @@ loadFromStorage();
  export function loadFromStorage(){
   try { cart = JSON.parse(localStorage.getItem('cart')); } catch { cart = []; }
 
-  if(!Array.isArray(cart)){
-    cart=[{
-      productId :'e43638ce-6aa0-4b85-b27f-e1d07eb678c6',
-      quantity : 2,
-      deliveryOptionId:'1'
-    },{
-      productId : '15b6fc6f-327a-4ec4-896f-486349e85a3d',
-      quantity : 1,
-      deliveryOptionId:'2'
-    }];
-  }
+  if(!Array.isArray(cart)) cart=[];
+
 }
 
 function saveToStorage(){
+  sessionStorage.removeItem('order-key');
   localStorage.setItem('cart',JSON.stringify(cart));
 }
 
@@ -74,11 +66,13 @@ export function setQuantity(productId, quantity) {
   saveToStorage();
 }
 
-export function completeOrder(totalCents) {
+export async function completeOrder() {
   if (!cart.length) return;
-  const orders = JSON.parse(localStorage.getItem('storefront.orders') || '[]');
-  orders.unshift({ date: new Date().toISOString(), items: cart, totalCents });
-  localStorage.setItem('storefront.orders', JSON.stringify(orders.slice(0, 20)));
+  const request=sessionStorage.getItem('order-key')||crypto.randomUUID();
+  sessionStorage.setItem('order-key',request);
+  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request,items:cart})});
+  if(!r.ok)throw Error();
+  sessionStorage.removeItem('order-key');
   cart = [];
   saveToStorage();
 }
