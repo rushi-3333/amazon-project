@@ -28,18 +28,19 @@ describe('Test Suite : renderOrderSummary',()=>{
     expect(
       document.querySelectorAll('.js-cart-item-container').length
     ).toEqual(2);
-    expect(
-      document.querySelector(`.js-product-quantity-${productId1}`).innerText
-    ).toContain('Quantity: 2');
-    expect(
-      document.querySelector(`.js-product-quantity-${productId2}`).innerText
-    ).toContain('Quantity: 1');
+    const quantity1 = document.querySelector(`.js-product-quantity-${productId1}`);
+    expect(quantity1.innerText).toContain('Quantity:');
+    expect(quantity1.querySelector('input').valueAsNumber).toEqual(2);
+    const quantity2 = document.querySelector(`.js-product-quantity-${productId2}`);
+    expect(quantity2.innerText).toContain('Quantity:');
+    expect(quantity2.querySelector('input').valueAsNumber).toEqual(1);
   });
 
   it('removes a product',()=>{
     document.querySelector('.js-test-container').innerHTML=`
     <div class="js-order-summary"></div> 
     <div class="js-payment-summary"></div>
+    <a class="return-to-home-link"></a>
     `;
 
     const productId1 = 'e43638ce-6aa0-4b85-b27f-e1d07eb678c6';
@@ -65,6 +66,7 @@ describe('Test Suite : renderOrderSummary',()=>{
     expect(
       document.querySelectorAll('.js-cart-item-container').length
     ).toEqual(1);
+    expect(document.querySelector('.return-to-home-link').textContent).toContain('1 item');
     expect(
       document.querySelector(`.js-cart-item-container-${productId1}`)
     ).toEqual(null);
