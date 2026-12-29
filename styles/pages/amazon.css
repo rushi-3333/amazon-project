@@ -159,3 +159,9 @@
   padding: 8px;
   border-radius: 50px;
 }
+
+.catalog-tools { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 20px; color:#24374b; background:#f5f8fb; border-bottom:1px solid #d6dee6; }
+.catalog-tools span { font-weight:600; }
+.catalog-tools select, .catalog-tools button { font:inherit; padding:9px; border-radius:8px; cursor:pointer; }
+.catalog-tools select { margin-left:auto; background:white; border:1px solid #a6b5c3; }
+.catalog-tools button { background:transparent; color:#045b77; border:none; text-decoration:underline; }

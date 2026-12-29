@@ -88,20 +88,53 @@ document.querySelectorAll('.js-add-to-cart')
   });
 
 const search = document.querySelector('.search-bar');
-const status = document.createElement('p');
-status.setAttribute('role', 'status');
-document.querySelector('.main').prepend(status);
+const grid = document.querySelector('.js-products-grid');
+const cards = Array.from(grid.children, (card, i) => ({card, product: products[i]}));
+const tools = document.createElement('div');
+tools.className = 'catalog-tools';
+tools.innerHTML = `
+  <span role="status"></span>
+  <button type="button" hidden>Clear search</button>
+  <select aria-label="Sort products">
+    <option value="default">Featured</option>
+    <option value="low">Price · Low to high</option>
+    <option value="high">Price · High to low</option>
+    <option value="rating">Best rated</option>
+  </select>`;
+grid.before(tools);
+const sort = tools.querySelector('select');
+const clear = tools.querySelector('button');
+const status = tools.querySelector('span');
+const comparators = {
+  low: (a, b) => a.product.priceCents - b.product.priceCents,
+  high: (a, b) => b.product.priceCents - a.product.priceCents,
+  rating: (a, b) => b.product.rating.stars - a.product.rating.stars
+};
+
 function filterProducts() {
-  const terms = search.value.toLowerCase().trim().split(/\s+/);
+  const query = search.value.trim().toLowerCase();
+  const terms = query.split(/\s+/);
   let count = 0;
-  document.querySelectorAll('.product-container').forEach((card, i) => {
-    const name = products[i].name.toLowerCase();
-    const visible = terms.every(word => name.includes(word));
+  for (const {card, product} of cards) {
+    const visible = terms.every(word => product.name.toLowerCase().includes(word));
     card.style.display = visible ? '' : 'none';
     if (visible) count++;
-  });
-  status.textContent = count ? count + ' products · Storefront demo' : 'No matches. Try another product.';
+  }
+  clear.hidden = !query;
+  status.textContent = count ? count + (count === 1 ? ' product' : ' products') : 'No matching products';
 }
+sort.onchange = () => {
+  const sorted = sort.value === 'default' ? cards : [...cards].sort(comparators[sort.value]);
+  grid.append(...sorted.map(item => item.card));
+};
+clear.onclick = () => {
+  search.value = '';
+  const url = new URL(location.href);
+  url.searchParams.delete('q');
+  history.replaceState(null, '', url);
+  filterProducts();
+  search.focus();
+};
 search.value = new URLSearchParams(location.search).get('q') || '';
 search.addEventListener('input', filterProducts);
 document.querySelector('.search-button').addEventListener('click', filterProducts);
