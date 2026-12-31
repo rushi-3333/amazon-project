@@ -14,7 +14,7 @@ function saveToStorage(){
 }
 
 export function addToCart(productId, quantity = 1){
-      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) return;
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) return false;
   let matchingItem;
       cart.forEach((cartItem)=>{
         if(productId === cartItem.productId){
@@ -23,6 +23,7 @@ export function addToCart(productId, quantity = 1){
       });
 
       if(matchingItem){
+        if (matchingItem.quantity + quantity > 999) return false;
         matchingItem.quantity+=quantity;
       }else{
         cart.push({

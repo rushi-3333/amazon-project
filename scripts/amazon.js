@@ -73,7 +73,11 @@ document.querySelectorAll('.js-add-to-cart')
     button.addEventListener('click', () => {
       const productId = button.dataset.productId;
       const count = button.closest('.product-container').querySelector('select');
-      addToCart(productId, Number(count.value));
+      if (addToCart(productId, Number(count.value)) === false) {
+        status.textContent = 'Limit of 999 per product. Choose a smaller quantity.';
+        return;
+      }
+      filterProducts();
       updateCartQuantity();
 
       const productContainer = button.closest('.product-container');
